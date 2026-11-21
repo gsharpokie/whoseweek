@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whose Week Is Longer?</title>
+<meta name="description" content="In married couples with kids, do moms or dads put in more hours? It depends on what you count, which families you compare, and what a survey can measure. Load a scale one hour at a time with time-diary data.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gsharpokie.github.io/whoseweek/">
+<meta property="og:title" content="Whose Week Is Longer?">
+<meta property="og:description" content="In married couples with kids, do moms or dads put in more hours? It depends on what you count and what a survey can measure. Load a scale one hour at a time and see.">
+<meta property="og:image" content="https://gsharpokie.github.io/whoseweek/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Whose Week Is Longer? A balance scale under a clock, waiting to be loaded with hours of paid work, caregiving, and housework.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@gsharpokie">
+<meta name="twitter:title" content="Whose Week Is Longer?">
+<meta name="twitter:description" content="Do husbands or wives put in more hours? It depends on what you count and which couples you compare.">
+<meta name="twitter:image" content="https://gsharpokie.github.io/whoseweek/preview.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d3b3a'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f2b65a' stroke-width='2.6'/%3E%3Cpath d='M16 10 V16 L20 19' fill='none' stroke='%23f2b65a' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@700;900&family=Playfair+Display:ital,wght@0,800;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column. A prediction question, then a balance scale drawn on a canvas. A clock throws out one
+   shape per hour; shapes stack on each spouse's side and the scale tips. Below: the numbers, a headline challenge,
+   what the data can and can't show, discussion questions, and sources. */
+:root {
+  --paper: #f3f5f2; --surface: #ffffff; --ink: #1c2b2a; --muted: #5a6a68; --line: #d8dfdc;
+  --paid: #2a6fb0; --care: #c2571a; --clean: #8a5fb5; --cook: #b8336f; --chore: #7a6248; --shop: #12808a; --drive: #9a7400; --leis: #2f8f6b; --good: #1f6f69;
+  --focus: #c0581d;
+  --news: "Playfair Display", Georgia, "Times New Roman", serif;
+  --display: "Libre Franklin", "Segoe UI", system-ui, sans-serif;
+  --body: Aptos, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #111a19; --surface: #182423; --ink: #e8efed; --muted: #a3b3b0; --line: #2f3f3d;
+    --paid: #5a9fdd; --care: #e0803f; --clean: #ab8fdb; --cook: #e06a9c; --chore: #b59a7a; --shop: #3fb5bf; --drive: #d4a82a; --leis: #45b389; --good: #5fc2b8; --focus: #f0935a; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 1.05rem; line-height: 1.55; }
+.wrap { max-width: 46rem; margin: 0 auto; padding: 2rem 1rem 3rem; display: grid; gap: 1.6rem; }
+.wrap-main { display: grid; gap: inherit; min-width: 0; }
+header { display: grid; gap: .45rem; }
+.kicker { font-size: .85rem; color: var(--muted); }
+.kicker a, footer a, .notes a, .prose a { color: var(--ink); }
+h1 { font-family: var(--display); font-weight: 900; font-size: clamp(2.3rem, 8vw, 3.5rem); line-height: 1; margin: 0; letter-spacing: -.02em; }
+h2 { font-family: var(--display); font-weight: 700; font-size: 1.4rem; line-height: 1.2; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--display); font-weight: 700; font-size: 1.08rem; margin: 0; }
+.lede { margin: 0; max-width: 62ch; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.4rem; display: grid; gap: 1rem; min-width: 0; }
+.q { font-size: 1.15rem; font-weight: 600; margin: 0; text-wrap: balance; }
+.sub { margin: 0; color: var(--muted); font-size: .95rem; max-width: 64ch; }
+.choices { display: grid; gap: .45rem; }
+.choices button { font: inherit; text-align: left; padding: .6rem .9rem; border-radius: 10px; border: 1px solid var(--muted); background: transparent; color: var(--ink); cursor: pointer; }
+.choices button[aria-pressed="true"] { border: 2px solid var(--ink); font-weight: 600; }
+.primary { font: inherit; font-weight: 600; padding: .65rem 1.2rem; border-radius: 10px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); cursor: pointer; justify-self: start; }
+.primary:disabled { opacity: .45; cursor: default; }
+.linkish { font: inherit; font-size: .9rem; background: none; border: none; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; }
+button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible, details.card > summary:focus-visible, .tablewrap:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: .5rem; }
+legend { padding: 0; font-weight: 600; margin-bottom: .1rem; }
+.pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pills button { font: inherit; font-weight: 600; font-size: .95rem; padding: .45rem .8rem; border-radius: 10px; border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; }
+.pills button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.pills button:disabled { border-style: dashed; border-color: var(--muted); color: var(--muted); cursor: not-allowed; }
+.checks { display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; }
+.checks label { display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; padding: .2rem 0; }
+.chk { position: relative; display: inline-flex; align-items: center; gap: .1rem; }
+.info { width: 1.6rem; height: 1.6rem; padding: .25rem; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; display: inline-grid; place-items: center; flex: none; }
+.info svg { width: 1.05rem; height: 1.05rem; }
+.info:hover, .info[aria-expanded="true"] { color: var(--ink); }
+.tip { display: none; position: absolute; left: 0; top: calc(100% + .3rem); z-index: 5; width: max-content; max-width: min(19rem, calc(100vw - 3rem)); padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: .9rem; line-height: 1.4; box-shadow: 0 4px 14px rgba(0,0,0,.14); }
+.tip.open { display: block; }
+.tip.hov { display: block; }
+.checks input { width: 1.15rem; height: 1.15rem; accent-color: var(--ink); margin: 0; flex: none; }
+.ico { width: 1rem; height: 1rem; flex: none; }
+.ico.paid { color: var(--paid); } .ico.care { color: var(--care); } .ico.clean { color: var(--clean); } .ico.cook { color: var(--cook); }
+.ico.chore { color: var(--chore); } .ico.shop { color: var(--shop); } .ico.drive { color: var(--drive); } .ico.leis { color: var(--leis); }
+.stage { display: grid; gap: .3rem; }
+.stage canvas { width: 100%; max-width: 600px; aspect-ratio: 600 / 384; display: block; margin: 0 auto; touch-action: pan-y; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; max-width: 600px; width: 100%; margin: 0 auto; }
+.side { border: 1px solid var(--line); border-radius: 10px; padding: .7rem .8rem; display: grid; gap: .35rem; min-width: 0; }
+.side h3 { text-align: center; }
+.side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; font-size: .92rem; }
+.side li { display: flex; align-items: center; gap: .4rem; }
+.side li .nm { flex: 1; min-width: 0; }
+.side li b { font-variant-numeric: tabular-nums; }
+.side li.off { color: var(--muted); }
+.side li.off .nm::after { content: " (not counted)"; font-size: .8rem; }
+.side li.total { border-top: 1px solid var(--line); margin-top: .25rem; padding-top: .35rem; font-weight: 700; }
+.side li.total b { font-family: var(--display); font-size: 1.35rem; line-height: 1.1; }
+.side li.leisure { margin-top: .15rem; }
+.headline { margin: 0; font-size: 1.15rem; font-weight: 600; max-width: 62ch; text-wrap: pretty; min-height: 3.2em; }
+.headline.wait { color: var(--muted); font-weight: 400; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.2rem; }
+.then { margin: 0; padding: .7rem .9rem; border-left: 4px solid var(--good); background: var(--paper); border-radius: 0 8px 8px 0; max-width: 62ch; }
+.heads { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.heads > li { border: 1px solid var(--line); border-top: 4px double var(--ink); border-radius: 0 0 10px 10px; padding: .8rem 1rem 1rem; display: grid; gap: .6rem; }
+.heads .hl { font-family: var(--news); font-weight: 800; font-size: clamp(1.35rem, 4.2vw, 1.75rem); line-height: 1.12; letter-spacing: -.005em; margin: 0; text-wrap: balance; font-variant-numeric: lining-nums; }
+.heads .deck { font-family: var(--news); font-style: italic; font-weight: 400; font-size: 1.02rem; line-height: 1.35; color: var(--muted); margin: -.25rem 0 0; }
+.heads fieldset { gap: .3rem; }
+.heads legend { font-size: .95rem; }
+.heads .checks { flex-direction: column; gap: .1rem; }
+.heads .row { gap: .5rem 1.2rem; }
+.primary.small { padding: .45rem .9rem; font-size: .95rem; }
+.fb { font-size: .95rem; display: grid; gap: .35rem; }
+.fb:empty { display: none; }
+.fb p, .fb ul { margin: 0; }
+.fb ul { padding-left: 1.2rem; display: grid; gap: .2rem; }
+.fb .ok { color: var(--good); font-weight: 700; }
+.fb .no { color: var(--focus); font-weight: 700; }
+.fb .miss { font-weight: 700; }
+.fb .age { color: var(--muted); }
+.prose p, .prose ol, .prose ul { margin: 0 0 .7rem; max-width: 64ch; }
+.prose li { margin-bottom: .4rem; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .95rem; }
+th, td { text-align: right; padding: .45rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: .8rem; color: var(--muted); font-weight: 600; }
+caption { text-align: left; font-weight: 600; padding-bottom: .3rem; }
+details { font-size: .92rem; }
+summary { cursor: pointer; color: var(--muted); }
+.notes { font-size: .88rem; color: var(--muted); }
+.notes a { overflow-wrap: anywhere; }
+footer { font-size: .85rem; color: var(--muted); }
+.cant { border: 2px solid var(--ink); }
+.cant p { margin: 0; max-width: 64ch; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; max-width: 30rem; }
+.stat { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; display: grid; }
+.stat b { font-family: var(--display); font-size: 1.5rem; line-height: 1.15; }
+.stat span { font-size: .9rem; color: var(--muted); }
+th.grp { text-align: left; font-size: .9rem; color: var(--ink); padding-top: .9rem; }
+details.card > summary { list-style: none; cursor: pointer; color: var(--ink); font-size: 1.05rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary h2 { display: inline; }
+details.card > summary h2::before { content: ""; display: inline-block; width: .45em; height: .45em; border-right: .14em solid currentColor; border-bottom: .14em solid currentColor; transform: rotate(-45deg); margin: 0 .55em .12em .05em; vertical-align: middle; transition: transform .15s; }
+details.card[open] > summary h2::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { details.card > summary h2::before { transition: none; } }
+details.card > summary .sub { text-decoration: underline; }
+details.card[open] > summary .sub { display: none; }
+details.card { display: block; }
+details.card > * + * { margin-top: 1rem; }
+.hidden { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 560px) { .card { padding: 1.1rem; } .side { padding: .55rem .6rem; } .side ul { font-size: .85rem; } }
+@media (max-width: 400px) { .sides { gap: .4rem; } .side { padding: .5rem .4rem; } .side ul { font-size: .78rem; } .side li { gap: .25rem; } .side li.total b { font-size: 1.1rem; } .side .ico { width: .8rem; height: .8rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">By Gwen Sharp · <a href="https://x.com/gsharpokie">@gsharpokie</a></div>
+    <h1>Whose Week Is Longer?</h1>
+    <p class="lede">In married heterosexual couples with kids, who puts in more hours, moms or dads? The answer depends on what you count as work, which families you compare, and what a survey can measure in the first place. Make a prediction, then load the scale one hour at a time.</p>
+  </header>
+  <main class="wrap-main">
+
+  <section class="card" id="predict">
+    <p class="then">Think about married couples with kids at home in which <strong>both parents work full time</strong>. For each parent, add up a week of paid work, child care, housework, shopping, and driving the kids around.</p>
+    <p class="q" id="predQ">Whose week is longer?</p>
+    <div class="choices" id="predChoices" role="group" aria-labelledby="predQ">
+      <button data-i="0" aria-pressed="false">Fathers’, by 3 hours or more</button>
+      <button data-i="1" aria-pressed="false">It’s close (within 3 hours)</button>
+      <button data-i="2" aria-pressed="false">Mothers’, by 3 hours or more</button>
+    </div>
+    <div class="row"><button class="primary" id="go" disabled>Load the scale</button><button class="linkish" id="skip">Skip the prediction</button></div>
+  </section>
+
+  <section class="card hidden" id="scale" aria-labelledby="scaleHead">
+    <h2 id="scaleHead">Load the scale</h2>
+    <p class="sub">Married mothers and fathers living with their kids, from time diaries kept in 2015 through 2019. Each shape represents one hour a week. Leisure hours float above as balloons; they don’t weigh anything.</p>
+
+    <fieldset>
+      <legend>Who works for pay?</legend>
+      <div class="pills" id="emp"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>How old are the kids?</legend>
+      <div class="pills" id="age"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>What goes on the scale?</legend>
+      <p class="sub">Select the <span aria-hidden="true">ⓘ</span><span class="vh">information button</span> next to each one to see what it includes.</p>
+      <div class="checks" id="checks"></div>
+    </fieldset>
+
+    <div class="stage">
+      <canvas id="cv" width="600" height="384" role="img" aria-label="A balance scale under a clock."></canvas>
+    </div>
+
+    <div class="sides">
+      <div class="side"><h3>Fathers</h3><ul id="listH"></ul></div>
+      <div class="side"><h3>Mothers</h3><ul id="listW"></ul></div>
+    </div>
+
+    <p class="headline wait hidden" id="pouring" aria-hidden="true"></p>
+    <p class="headline" id="headline" aria-live="polite"></p>
+    <p class="sub hidden" id="predResult"></p>
+
+    <div class="row">
+      <button class="linkish" id="replay">Replay</button>
+      <button class="linkish" id="reset">Start over</button>
+      <label class="sub" style="display:inline-flex;align-items:center;gap:.4rem;cursor:pointer"><input type="checkbox" id="anim" checked style="width:1.05rem;height:1.05rem;accent-color:var(--ink);margin:0">Animate</label>
+    </div>
+  </section>
+
+  <section class="card hidden after cant" id="cant" aria-labelledby="cantHead">
+    <h2 id="cantHead">What this scale can’t weigh</h2>
+    <p class="sub">The scale only holds what a time diary records, and a time diary misses some of the work of running a family.</p>
+    <h3>Doing two things at once</h3>
+    <p>The diary records one main activity at a time. If you cook dinner while keeping an eye on a toddler, that hour counts as cooking and nothing else. A separate government table counts the time when adults are caring for a child under 13 while they’re mainly doing another task:</p>
+    <div class="stats">
+      <div class="stat"><b>About 40</b><span>hours a week for women</span></div>
+      <div class="stat"><b>About 30</b><span>hours a week for men</span></div>
+    </div>
+    <p class="sub">Those figures are for 2025 and cover all adults who live with a child under 13, not only married parents; because it’s very different data, it’s not included on the scale. They also overlap with hours that are already on it. But they show that a lot of “on duty” time never appears above, and that women have more of it.</p>
+    <h3>The mental work</h3>
+    <p>Someone has to notice that the kids need new shoes, remember the dentist appointment, and plan the week’s meals. The time diary data didn’t include that. In a separate study interviewing 35 couples, women did more of this kind of work, especially noticing what needed to be done and checking that it actually happened.</p>
+    <h3>Getting from place to place</h3>
+    <p>Driving kids is on the scale, but other travel, including commuting, isn’t. For parents who both work full time, that other travel came to about 8 hours a week for moms and 8¾ for dads. Nationally, women’s commutes are a little shorter than men’s: about 25 minutes each way in 2024, compared with 29. In a large study of job seekers in France, women were more willing than men to take lower pay in exchange for a shorter commute, and that difference explained part of the gender pay gap.</p>
+    <h3>What an hour feels like</h3>
+    <p>Every hour weighs the same here. An hour of work you can’t interrupt and an hour you can schedule around, or an hour of giving a toddler a bath and an hour of caring for a child who is throwing up and feverish with the flu, look identical on the scale.</p>
+  </section>
+
+  <section class="card hidden after" id="headlines" aria-labelledby="hlHead">
+    <h2 id="hlHead">Who’s the headline about?</h2>
+    <p class="sub">Each headline below is accurate by the time diary’s count, but only for some families. Read it, then check every kind of family it’s true for. Use the scale above to help you. All of these families have kids under 18.</p>
+    <ol class="heads" id="heads"></ol>
+    <p class="sub" id="hlCount" aria-live="polite"></p>
+    <p class="then hidden" id="hlDone">None of these headlines is wrong, and they all come from the same survey. Which one would you put on the front page? What would a reader never learn from it?</p>
+  </section>
+
+  <section class="card prose hidden after">
+    <h2>More to know about these numbers</h2>
+    <ul>
+      <li><strong>Who’s counted.</strong> Married heterosexual mothers and fathers who live with at least one child under 18, in three work arrangements. The child can be biological, adopted, or a stepchild, so blended families are included; foster children aren’t. Single parents, unmarried partners, and families where the dad works part time or isn’t employed aren’t included, and the source doesn’t report same-sex couples separately.</li>
+      <li><strong>Parents whose kids live mostly with an ex.</strong> These numbers only include parents who have a child living with them. If their kids from a previous relationship live mainly with their former partner, the parent isn’t counted unless they also have a child living with them, such as a stepchild. Even then, time with their own kids during visits isn’t counted as caregiving because the kids aren’t defined as members of the household. About 4 in 5 parents who have custody are moms, so this measurement decision mostly leaves out dads, including divorced dads who remarry and may do a lot of childcare during their visitation time.</li>
+      <li><strong>These aren’t matched couples.</strong> The survey interviews one person per household. The mothers and fathers here come from the same kinds of families, but they aren’t married to each other.</li>
+      <li><strong>The years are 2015 through 2019,</strong> before the pandemic changed where many people do their jobs.</li>
+      <li><strong>Hours come from a diary of one day.</strong> Each person described a single day, and the survey spreads those days across every day of the week and every month of the year. That works for a group average, but it can’t describe an actual family’s week. A dad who mows the lawn once a week shows up as doing chores a few minutes a day, and a day when kids have soccer practice gets averaged in with the days that don’t include it. The averages for each day are multiplied by seven here. Paid work averages in weekends, holidays, and days off, so it looks lower than a typical “hours per week” figure. Full time usually means 35 or more hours a week. Mothers who aren’t employed show a few minutes of paid work because the source counts small amounts of work by people who don’t meet its definition of employed.</li>
+      <li><strong>Averages hide a lot.</strong> Each number is an average for a whole group. Individual families vary widely.</li>
+      <li><strong>Which came first?</strong> The data can’t tell us whether parents divide time this way <em>because</em> of their jobs, or whether their job choices reflect how they’d already divided things up.</li>
+    </ul>
+  </section>
+
+  <details class="card hidden after" id="allNums">
+    <summary><h2 id="allHead">All the numbers</h2><span class="sub">Show the table</span></summary>
+    <p class="sub">Average hours per week. “On the scale” adds the seven kinds of work. Rows may not add up exactly because of rounding. A week has 168 hours; the rest goes to eating, getting ready, commuting and other travel, and everything else.</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Table of all the numbers"><table id="allTable"></table></div>
+  </details>
+
+  <section class="card prose hidden after">
+    <h2>Things to ponder</h2>
+    <ol>
+      <li>Set the scale to two full-time parents and add one kind of work at a time. How does the story change at each step?</li>
+      <li>The totals for two full-time parents are close. Does that mean the arrangement is equal? Use “What this scale can’t weigh” in your answer.</li>
+      <li>Should leisure count when we ask whether a marriage is equal? Why might two people with similar total work hours have different amounts of free time?</li>
+      <li>When the mom isn’t employed, economists call the pattern specialization: one spouse does more paid work and the other more unpaid work. Is an arrangement fair if the total hours are similar? What else would you want to know?</li>
+      <li>How would you design a study to measure the mental work of running a household?</li>
+    </ol>
+  </section>
+
+  <section class="notes prose hidden after">
+    <h3>Sources</h3>
+    <p>U.S. Bureau of Labor Statistics. 2020. “Table A-7. Time Spent in Primary Activities by Married Mothers and Fathers by Employment Status of Self and Spouse, Average for the Combined Years 2015–19.” American Time Use Survey. <a href="https://www.bls.gov/tus/tables/a7-1519.htm">https://www.bls.gov/tus/tables/a7-1519.htm</a></p>
+    <p>U.S. Bureau of Labor Statistics. 2026. “American Time Use Survey—2025 Results,” Table 10. June 25. <a href="https://www.bls.gov/news.release/archives/atus_06252026.htm">https://www.bls.gov/news.release/archives/atus_06252026.htm</a></p>
+    <p>U.S. Census Bureau. 2025. “Commuting Characteristics by Sex.” American Community Survey 1-Year Estimates, 2024, Table S0801. <a href="https://data.census.gov/table/ACSST1Y2024.S0801">https://data.census.gov/table/ACSST1Y2024.S0801</a></p>
+    <p>Le Barbanchon, Thomas, Roland Rathelot, and Alexandra Roulet. 2021. “Gender Differences in Job Search: Trading off Commute against Wage.” <em>Quarterly Journal of Economics</em> 136(1):381–426. <a href="https://doi.org/10.1093/qje/qjaa033">https://doi.org/10.1093/qje/qjaa033</a></p>
+    <p>Grall, Timothy. 2020. “Custodial Mothers and Fathers and Their Child Support: 2017.” Current Population Reports P60-269. U.S. Census Bureau. <a href="https://www.census.gov/content/dam/Census/library/publications/2020/demo/p60-269.pdf">https://www.census.gov/content/dam/Census/library/publications/2020/demo/p60-269.pdf</a></p>
+    <p>Daminger, Allison. 2019. “The Cognitive Dimension of Household Labor.” <em>American Sociological Review</em> 84(4):609–633. <a href="https://doi.org/10.1177/0003122419859007">https://doi.org/10.1177/0003122419859007</a></p>
+    <p>The source tables give average hours per day. Weekly hours, totals, and differences are calculated here (hours per day times seven). “About 40” and “about 30” hours a week are 5.74 and 4.27 hours a day times seven. Travel other than driving kids is the table’s total travel minus travel for children’s care. Commute times are the mean one-way travel time to work for workers who didn’t work from home: 25.3 minutes for women and 28.8 for men.</p>
+    <h3>How to cite this page</h3>
+    <p>Sharp, Gwen. 2026. “Whose Week Is Longer?” https://gsharpokie.github.io/whoseweek/</p>
+    <p>Spot an error? <a href="https://github.com/gsharpokie/whoseweek/issues/new">Suggest a correction</a> (needs a free GitHub account).</p>
+  </section>
+
+  </main>
+  <footer>Created by Gwen Sharp (<a href="https://x.com/gsharpokie">@gsharpokie</a>). Licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</footer>
+</div>
+
+<script>
+/* DATA: average hours per DAY, copied from U.S. Bureau of Labor Statistics Table A-7 (2015-19); see Sources.
+   Tables A-7A (any child under 18), A-7B (youngest under 6), A-7C (youngest 6 to 17).
+   m = mothers, f = fathers. Order of the 12 numbers, using the table's row names:
+   [Working and work-related activities, Caring for and helping household members, Housework,
+    Food preparation and cleanup, Household activities (the whole category), Purchasing goods and services,
+    Travel related to caring for and helping household children, Leisure and sports,
+    Sleeping, Personal care activities (includes sleeping), Travel (all), Other activities]
+   The page multiplies by 7 to show hours per week. */
+const DATA = [
+  { age: "all", emp: "both", m: [5.10, 1.43, 0.73, 0.83, 1.88, 0.49, 0.26, 2.86, 8.37, 9.20, 1.40, 1.63], f: [6.14, 0.94, 0.27, 0.42, 1.37, 0.34, 0.16, 3.60, 8.04, 8.63, 1.41, 1.57] },
+  { age: "all", emp: "pt",   m: [2.92, 1.97, 1.05, 1.22, 2.71, 0.56, 0.33, 3.19, 8.49, 9.21, 1.40, 2.04], f: [6.33, 0.89, 0.22, 0.41, 1.30, 0.29, 0.14, 3.45, 7.99, 8.60, 1.45, 1.70] },
+  { age: "all", emp: "home", m: [0.05, 2.73, 1.60, 1.75, 3.82, 0.64, 0.32, 3.71, 8.93, 9.59, 1.17, 2.28], f: [6.37, 0.88, 0.16, 0.30, 1.00, 0.35, 0.09, 3.31, 8.27, 8.90, 1.45, 1.74] },
+  { age: "u6",  emp: "both", m: [4.82, 2.44, 0.65, 0.81, 1.74, 0.44, 0.33, 2.44, 8.41, 9.19, 1.32, 1.61], f: [5.92, 1.56, 0.28, 0.46, 1.42, 0.30, 0.19, 3.35, 8.03, 8.59, 1.34, 1.53] },
+  { age: "u6",  emp: "pt",   m: [2.73, 3.05, 0.89, 1.23, 2.47, 0.47, 0.33, 2.96, 8.64, 9.28, 1.17, 1.86], f: [6.22, 1.33, 0.23, 0.44, 1.21, 0.25, 0.12, 3.35, 8.07, 8.64, 1.31, 1.68] },
+  { age: "u6",  emp: "home", m: [0.05, 3.50, 1.49, 1.68, 3.53, 0.63, 0.30, 3.40, 8.98, 9.57, 1.10, 2.22], f: [6.21, 1.17, 0.18, 0.29, 0.96, 0.33, 0.08, 3.26, 8.34, 8.92, 1.40, 1.74] },
+  { age: "k6",  emp: "both", m: [5.29, 0.76, 0.79, 0.84, 1.98, 0.53, 0.22, 3.14, 8.35, 9.21, 1.46, 1.63], f: [6.30, 0.52, 0.26, 0.39, 1.34, 0.36, 0.14, 3.78, 8.05, 8.67, 1.45, 1.59] },
+  { age: "k6",  emp: "pt",   m: [3.06, 1.24, 1.16, 1.21, 2.87, 0.62, 0.32, 3.36, 8.39, 9.15, 1.55, 2.16], f: [6.41, 0.58, 0.22, 0.39, 1.36, 0.33, 0.16, 3.51, 7.93, 8.57, 1.54, 1.71] },
+  { age: "k6",  emp: "home", m: [0.06, 1.57, 1.77, 1.87, 4.26, 0.66, 0.34, 4.17, 8.85, 9.63, 1.29, 2.36], f: [6.55, 0.55, 0.15, 0.31, 1.05, 0.36, 0.10, 3.37, 8.19, 8.87, 1.51, 1.74] }
+];
+const EMPS = [["both", "Both parents full time"], ["pt", "Mom part time, dad full time"], ["home", "Mom not employed, dad full time"]];
+const EMP_TXT = { both: "both parents work full time", pt: "the mom works part time and the dad works full time", home: "the mom isn’t employed and the dad works full time" };
+const AGES = [["all", "Any kids under 18"], ["u6", "Youngest is under 6"], ["k6", "Youngest is 6 to 17"]];
+/* The things that can go on the scale. Leisure (the last one) floats instead of weighing anything. */
+const CATS = ["Paid work", "Caregiving", "Cleaning and laundry", "Cooking and cleanup", "Yard, repairs, other chores", "Shopping and errands", "Driving kids", "Leisure"];
+const CAT_LOW = ["paid work", "caregiving", "cleaning and laundry", "cooking and cleanup", "yard, repairs, and other chores", "shopping and errands", "driving kids", "leisure"];
+const CAT_VAR = ["--paid", "--care", "--clean", "--cook", "--chore", "--shop", "--drive", "--leis"];
+const CAT_CLS = ["paid", "care", "clean", "cook", "chore", "shop", "drive", "leis"];
+const LEIS = 7, WORK = [0, 1, 2, 3, 4, 5, 6];
+/* What each kind of time includes, shown when someone opens the (i) next to its checkbox. Based on the American Time Use Survey's activity categories. */
+const DEFS = [
+  "Time spent working at a job, plus other work-related activities such as looking for work. Commuting isn’t included.",
+  "Caring for and helping people in the household, nearly all of it childcare: physical care like bathing and feeding, playing, reading, helping with homework, and going to kids’ events.",
+  "Cleaning inside the house, doing laundry, mending clothes, and putting things away.",
+  "Making meals and snacks, serving food, and cleaning up the kitchen afterward.",
+  "Everything else in the survey’s household category: yard work, home repairs and upkeep, car care, pet care, and household paperwork such as paying bills.",
+  "Buying groceries and other things, and using services such as the bank, a doctor’s office, a hair salon, or a repair shop.",
+  "Travel for children’s care, such as taking kids to school, practice, or the doctor.",
+  "Free time: watching TV, socializing, exercise and sports, hobbies, reading for fun, and relaxing."
+];
+const ICON_PATH = [
+  '<rect x="1.5" y="1.5" width="13" height="13" rx="3"/>',
+  '<circle cx="8" cy="8" r="6.8"/>',
+  '<path d="M8 .6 15.4 8 8 15.4 .6 8Z"/>',
+  '<path d="M8 1.2 15.3 14.2H.7Z"/>',
+  '<path d="M4.2 1.4h7.6L15.6 8l-3.8 6.6H4.2L.4 8Z"/>',
+  '<path d="M5.6 1h4.8v4.6H15v4.8h-4.6V15H5.6v-4.6H1V5.6h4.6Z"/>',
+  '<rect x=".6" y="3.6" width="14.8" height="8.8" rx="4.4"/>',
+  '<ellipse cx="8" cy="6.6" rx="5.6" ry="6.2"/><path d="M8 12.6 6.4 15.4h3.2Z"/>'
+];
+const ICONS = ICON_PATH.map((p, c) => `<svg class="ico ${CAT_CLS[c]}" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">${p}</svg>`);
+/* Turn a row of daily hours into weekly hours for the eight things above. */
+const week = d => [d[0], d[1], d[2], d[3], d[4] - d[2] - d[3], d[5], d[6], d[7]].map(v => v * 7);
+DATA.forEach(g => { g.h = week(g.f); g.w = week(g.m); g.id = g.emp + "-" + g.age; });
+const find = (emp, age) => DATA.find(g => g.emp === emp && g.age === age);
+const tot = (a, cats) => cats.reduce((t, c) => t + a[c], 0);
+const sum = a => tot(a, WORK);
+const only = (on, cats) => WORK.every(c => on[c] === cats.includes(c));
+/* Headlines. val(group) gives [fathers, mothers] in hours a week for what the headline measures;
+   test(fathers, mothers) is true when the headline is accurate for that group. cats = what "Show me" puts on the scale.
+   Students decide which work arrangements (for families with any kids under 18) make each headline true. */
+const HEADS = [
+  { t: "Dads Spend at Least 20 More Hours a Week on the Job", deck: "Counting only paid work", cats: [0],
+    val: g => [g.h[0], g.w[0]], test: (f, m) => f - m >= 20 },
+  { t: "Moms Do More Than Twice as Much Cooking and Cleaning", deck: "Counting cleaning and laundry, plus cooking and cleanup", cats: [2, 3],
+    val: g => [g.h[2] + g.h[3], g.w[2] + g.w[3]], test: (f, m) => m >= 2 * f },
+  { t: "Add It All Up, and Moms’ and Dads’ Weeks Are Within 3 Hours", deck: "Counting all seven kinds of work", cats: WORK,
+    val: g => [sum(g.h), sum(g.w)], test: (f, m) => Math.abs(f - m) <= 3 },
+  { t: "Dads Get More Free Time Than Moms", deck: "Counting leisure", cats: WORK.concat(LEIS),
+    val: g => [g.h[LEIS], g.w[LEIS]], test: (f, m) => f > m },
+  { t: "Dads’ Total Work Week Is Longer", deck: "Counting all seven kinds of work", cats: WORK,
+    val: g => [sum(g.h), sum(g.w)], test: (f, m) => f > m },
+  { t: "Here’s the Housework Dads Do More Of", deck: "Counting yard work, repairs, and other chores", cats: [4],
+    val: g => [g.h[4], g.w[4]], test: (f, m) => f > m }
+];
+const truth = (h, emp, age) => h.test(...h.val(find(emp, age)));
+/* One decimal place. Exact ties (such as 62.65) round to the even digit so the same total always shows the same way. */
+const f1 = v => { const x = Math.round(v * 1000) / 100, fl = Math.floor(x); return ((x - fl === .5 ? fl + (fl % 2) : Math.round(x)) / 10).toFixed(1); };
+const $ = id => document.getElementById(id);
+
+/* ---------- State ---------- */
+let scn = find("both", "all");
+const on = [true, true, true, true, true, true, true, false];
+let pred = null, predShown = false;
+const right = HEADS.map(() => null);   // null = not checked yet, true/false = last check
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+$("anim").checked = !reduce.matches;
+const animate = () => $("anim").checked;
+
+/* ---------- Scale geometry (canvas units: 600 x 384) ---------- */
+const W = 600, H = 384, PIVOT = { x: 300, y: 325 }, ARM = 172, P = 17, T = 15, COLS = 9;
+const CLOCK = { x: 300, y: 84, r: 42 };
+const cv = $("cv"), ctx = cv.getContext("2d");
+let tiles = [];            // every hour on screen
+let theta = 0, omega = 0;  // beam angle (positive = wives' side down) and its speed
+let hand = -Math.PI / 2, handTarget = -Math.PI / 2, launched = 0;
+let cursor = 0, lastLand = 0, settled = true, raf = 0, prevT = 0, segs = [];
+let col = {};
+
+function colors() {
+  const cs = getComputedStyle(document.documentElement);
+  ["--ink", "--muted", "--line", "--surface", "--paid", "--care", "--clean", "--cook", "--chore", "--shop", "--drive", "--leis"].forEach(k => col[k] = cs.getPropertyValue(k).trim());
+}
+function fit() {
+  const w = cv.clientWidth || 600, dpr = Math.min(window.devicePixelRatio || 1, 3);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+  ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+}
+const plat = side => {            // top-center of a platform; side 0 = husbands (left), 1 = wives (right)
+  const s = side ? 1 : -1;
+  return { x: PIVOT.x + s * ARM * Math.cos(theta), y: PIVOT.y + s * ARM * Math.sin(theta) - 24 };
+};
+const active = (side, leisure) => tiles.filter(t => t.side === side && t.state !== "leave" && (t.cat === LEIS) === leisure);
+function retarget() {             // give every hour its place in the stack (or the balloon bunch)
+  for (const side of [0, 1]) {
+    const work = active(side, false).sort((a, b) => a.cat - b.cat || a.i - b.i);
+    work.forEach((t, n) => { t.tx = (n % COLS - 4) * P; t.ty = -T / 2 - 1 - Math.floor(n / COLS) * P; });
+    const top = Math.ceil(work.length / COLS) * P;
+    const bal = active(side, true).sort((a, b) => a.i - b.i);
+    bal.forEach((t, n) => { t.tx = (n % COLS - 4) * P + t.jx; t.ty = -top - 36 - Math.floor(n / COLS) * (P + 1) + t.jy; });
+    stackTop[side] = top;
+  }
+}
+const stackTop = [0, 0];
+
+/* ---------- Adding and removing hours ---------- */
+function pour(cats) {
+  const now = performance.now(), anim = animate();
+  cursor = Math.max(cursor, now + 80);
+  for (const c of cats) {
+    const start = cursor; let most = 0;
+    for (const side of [0, 1]) {
+      const v = (side ? scn.w : scn.h)[c], n = Math.ceil(v - 1e-9);
+      most = Math.max(most, n);
+      for (let i = 0; i < n; i++) {
+        const frac = i === n - 1 ? (v - Math.floor(v) || 1) : 1;
+        tiles.push({ side, cat: c, i, hrs: frac, state: anim ? "wait" : "rest", at: start + i * 30 + side * 15,
+          x: 0, y: 0, tx: 0, ty: 0, rx: null, ry: 0, land: 0, ph: Math.random() * 6.28,
+          jx: (Math.random() - .5) * 5, jy: (Math.random() - .5) * 5 });
+      }
+    }
+    if (anim && most) { segs.push({ a: start, b: start + most * 30 + 560, c }); cursor = start + most * 30 + 320; }
+  }
+  retarget();
+  if (!anim) { tiles.forEach(t => { if (t.rx === null) { t.rx = t.tx; t.ry = t.ty; } }); }
+  kick();
+}
+function drop(test) {
+  const anim = animate();
+  tiles.forEach(t => {
+    if (!test(t) || t.state === "leave") return;
+    if (t.state === "wait") { t.state = "gone"; return; }
+    if (t.state === "rest") { const p = plat(t.side); t.x = p.x + t.rx; t.y = p.y + t.ry; }
+    t.state = "leave";
+    const out = t.side ? 1 : -1;
+    if (t.cat === LEIS) { t.vx = (Math.random() - .5) * 1.6; t.vy = -1 - Math.random() * 1.5; }
+    else { t.vx = out * (1.2 + Math.random() * 3.2); t.vy = -2 - Math.random() * 3.5; }
+  });
+  tiles = tiles.filter(t => t.state !== "gone" && (anim || t.state !== "leave"));
+  retarget(); kick();
+}
+function rebuild() {              // new kind of couple: clear the scale, then pour what's checked
+  drop(() => true);
+  segs = [];
+  cursor = performance.now() + (animate() && tiles.length ? 420 : 0);
+  pour(WORK.concat(LEIS).filter(c => on[c]));
+}
+
+/* ---------- Animation ---------- */
+function kick() {
+  settled = false; lastLand = performance.now();
+  $("headline").classList.add("hidden"); $("pouring").classList.remove("hidden"); $("pouring").textContent = "Adding up the hours…";
+  if (!animate()) { theta = targetAngle(); omega = 0; draw(performance.now()); finish(); return; }
+  if (!raf) { prevT = performance.now(); raf = requestAnimationFrame(frame); }
+}
+function weights() {
+  const w = [0, 0];
+  tiles.forEach(t => { if (t.state === "rest" && t.cat < LEIS) w[t.side] += t.hrs; });
+  return w;
+}
+const targetAngle = () => { const w = weights(); return 0.17 * Math.tanh((w[1] - w[0]) / 7); };
+function frame(now) {
+  const f = Math.min((now - prevT) / 16.67, 3); prevT = now;
+  let busy = false;
+  for (const t of tiles) {
+    if (t.state === "wait") {
+      busy = true;
+      if (now >= t.at) {
+        t.state = "fly"; launched++;
+        handTarget = -Math.PI / 2 + launched / 2 / 12 * Math.PI * 2;   // one trip around the clock = 12 hours
+        t.ox = CLOCK.x + Math.cos(handTarget) * (CLOCK.r - 6); t.oy = CLOCK.y + Math.sin(handTarget) * (CLOCK.r - 6);
+      }
+    }
+    if (t.state === "fly") {
+      busy = true;
+      const p = Math.min((now - t.at) / 560, 1), tp = plat(t.side), gx = tp.x + t.tx, gy = tp.y + t.ty;
+      const e = t.cat === LEIS ? 1 - (1 - p) * (1 - p) : p * p * (3 - 2 * p);
+      const cx = (t.ox + gx) / 2, cy = Math.max(Math.min(t.oy, gy) - 55, -6);
+      t.x = (1 - e) * (1 - e) * t.ox + 2 * (1 - e) * e * cx + e * e * gx;
+      t.y = (1 - e) * (1 - e) * t.oy + 2 * (1 - e) * e * cy + e * e * gy;
+      if (p >= 1) { t.state = "rest"; t.rx = t.tx; t.ry = t.ty; t.land = now; lastLand = now; }
+    } else if (t.state === "rest") {
+      const k = 1 - Math.exp(-f * .2);
+      if (Math.abs(t.tx - t.rx) + Math.abs(t.ty - t.ry) > .3) { busy = true; lastLand = now; }
+      t.rx += (t.tx - t.rx) * k; t.ry += (t.ty - t.ry) * k;
+    } else if (t.state === "leave") {
+      busy = true;
+      t.x += t.vx * f; t.y += t.vy * f;
+      if (t.cat === LEIS) t.vy -= .09 * f; else t.vy += .55 * f;
+      if (t.y > H + 30 || t.y < -40 || t.x < -30 || t.x > W + 30) t.state = "gone";
+    }
+  }
+  tiles = tiles.filter(t => t.state !== "gone");
+  hand += (handTarget - hand) * (1 - Math.exp(-f * .35));
+  const tg = targetAngle();
+  omega += ((tg - theta) * .02 - omega * .13) * f; theta += omega * f;
+  const calm = Math.abs(tg - theta) < .0015 && Math.abs(omega) < .0004;
+  draw(now); readout(false);
+  const cap = segs.find(s => now >= s.a && now <= s.b);
+  if (!settled) $("pouring").textContent = cap ? "Adding " + CAT_LOW[cap.c] + "…" : "Adding up the hours…";
+  if (!busy && calm && !settled) finish();
+  if (busy || !calm || now - lastLand < 3200) raf = requestAnimationFrame(frame);
+  else { raf = 0; draw(now, true); }
+}
+
+/* ---------- Drawing ---------- */
+function shape(c, x, y, s, hrs) {
+  ctx.save();
+  if (hrs < 1) {                  // part of an hour: a faint outline with the bottom filled in
+    ctx.globalAlpha = .3; path(c, x, y, s); ctx.fill(); ctx.globalAlpha = 1;
+    const hgt = (c === LEIS ? s + 4 : s) * Math.max(hrs, .12);
+    ctx.beginPath(); ctx.rect(x - s, y + s / 2 + (c === LEIS ? 2 : 0) - hgt, s * 2, hgt + 1); ctx.clip();
+  }
+  path(c, x, y, s); ctx.fill();
+  ctx.restore();
+}
+function path(c, x, y, s) {
+  const h = s / 2;
+  ctx.beginPath();
+  if (c === 0) ctx.roundRect(x - h, y - h, s, s, 3.5);
+  else if (c === 1) ctx.arc(x, y, h, 0, 6.2832);
+  else if (c === 2) { ctx.moveTo(x, y - h - .5); ctx.lineTo(x + h + .5, y); ctx.lineTo(x, y + h + .5); ctx.lineTo(x - h - .5, y); ctx.closePath(); }
+  else if (c === 3) { ctx.moveTo(x, y - h); ctx.lineTo(x + h + .5, y + h); ctx.lineTo(x - h - .5, y + h); ctx.closePath(); }
+  else if (c === 4) { const q = h * .5; ctx.moveTo(x - q, y - h); ctx.lineTo(x + q, y - h); ctx.lineTo(x + h, y); ctx.lineTo(x + q, y + h); ctx.lineTo(x - q, y + h); ctx.lineTo(x - h, y); ctx.closePath(); }
+  else if (c === 5) { const q = h * .36; ctx.moveTo(x - q, y - h); ctx.lineTo(x + q, y - h); ctx.lineTo(x + q, y - q); ctx.lineTo(x + h, y - q); ctx.lineTo(x + h, y + q); ctx.lineTo(x + q, y + q); ctx.lineTo(x + q, y + h); ctx.lineTo(x - q, y + h); ctx.lineTo(x - q, y + q); ctx.lineTo(x - h, y + q); ctx.lineTo(x - h, y - q); ctx.lineTo(x - q, y - q); ctx.closePath(); }
+  else if (c === 6) ctx.roundRect(x - h, y - h * .58, s, s * .58, h * .58);
+  else { ctx.ellipse(x, y - 1, h - .5, h + .5, 0, 0, 6.2832); ctx.moveTo(x, y + h - 1); ctx.lineTo(x - 2.4, y + h + 2.6); ctx.lineTo(x + 2.4, y + h + 2.6); ctx.closePath(); }
+}
+function draw(now, still) {
+  ctx.clearRect(0, 0, W, H);
+  const pl = [plat(0), plat(1)];
+  const sway = still || !animate() ? 0 : Math.max(0, 1 - (now - lastLand) / 3000);
+  // balloon strings
+  ctx.strokeStyle = col["--muted"]; ctx.globalAlpha = .45; ctx.lineWidth = .8;
+  for (const t of tiles) if (t.cat === LEIS && t.state === "rest") {
+    const p = pl[t.side], bob = Math.sin(now / 520 + t.ph) * 2.4 * sway;
+    ctx.beginPath(); ctx.moveTo(p.x + t.rx, p.y + t.ry + bob + 10); ctx.lineTo(p.x, p.y - stackTop[t.side] - 3); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // ground, stand, beam, platforms
+  ctx.strokeStyle = col["--line"]; ctx.lineWidth = 3; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(40, PIVOT.y + 48); ctx.lineTo(W - 40, PIVOT.y + 48); ctx.stroke();
+  ctx.fillStyle = col["--muted"];
+  ctx.beginPath(); ctx.moveTo(PIVOT.x, PIVOT.y - 2); ctx.lineTo(PIVOT.x + 30, PIVOT.y + 47); ctx.lineTo(PIVOT.x - 30, PIVOT.y + 47); ctx.closePath(); ctx.fill();
+  const ex = ARM * Math.cos(theta), ey = ARM * Math.sin(theta);
+  ctx.strokeStyle = col["--ink"]; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(PIVOT.x - ex, PIVOT.y - ey); ctx.lineTo(PIVOT.x + ex, PIVOT.y + ey); ctx.stroke();
+  ctx.fillStyle = col["--ink"];
+  for (const p of pl) {
+    ctx.fillRect(p.x - 3, p.y + 6, 6, 18);
+    ctx.beginPath(); ctx.roundRect(p.x - 80, p.y, 160, 8, 4); ctx.fill();
+  }
+  ctx.fillStyle = col["--surface"]; ctx.beginPath(); ctx.arc(PIVOT.x, PIVOT.y, 4, 0, 6.2832); ctx.fill();
+  // clock
+  ctx.strokeStyle = col["--ink"]; ctx.lineWidth = 4; ctx.fillStyle = col["--surface"];
+  ctx.beginPath(); ctx.arc(CLOCK.x, CLOCK.y, CLOCK.r, 0, 6.2832); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 2; ctx.strokeStyle = col["--muted"];
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * 6.2832, r1 = CLOCK.r - (i % 3 ? 7 : 11), r2 = CLOCK.r - 4;
+    ctx.beginPath(); ctx.moveTo(CLOCK.x + Math.cos(a) * r1, CLOCK.y + Math.sin(a) * r1); ctx.lineTo(CLOCK.x + Math.cos(a) * r2, CLOCK.y + Math.sin(a) * r2); ctx.stroke();
+  }
+  const lag = Math.min(handTarget - hand, 2.2);
+  if (lag > .05) {                // a blur behind the hand while it's spinning
+    ctx.globalAlpha = .16; ctx.fillStyle = col["--ink"];
+    ctx.beginPath(); ctx.moveTo(CLOCK.x, CLOCK.y); ctx.arc(CLOCK.x, CLOCK.y, CLOCK.r - 9, hand - lag * 1.6, hand); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  ctx.strokeStyle = col["--ink"]; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(CLOCK.x, CLOCK.y); ctx.lineTo(CLOCK.x + Math.cos(hand) * (CLOCK.r - 10), CLOCK.y + Math.sin(hand) * (CLOCK.r - 10)); ctx.stroke();
+  ctx.fillStyle = col["--ink"]; ctx.beginPath(); ctx.arc(CLOCK.x, CLOCK.y, 4.5, 0, 6.2832); ctx.fill();
+  // hours
+  for (const t of tiles) {
+    if (t.state === "wait") continue;
+    let x = t.x, y = t.y, s = T;
+    if (t.state === "rest") {
+      const p = pl[t.side]; x = p.x + t.rx; y = p.y + t.ry;
+      if (t.cat === LEIS) y += Math.sin(now / 520 + t.ph) * 2.4 * sway;
+      else { const a = (now - t.land) / 160; if (a < 1) { s = T * (1 + .28 * (1 - a)); y += (1 - a) * 1.5; } }
+    }
+    ctx.fillStyle = col[CAT_VAR[t.cat]];
+    shape(t.cat, x, y, s, t.hrs);
+  }
+}
+
+/* ---------- Words and numbers ---------- */
+function readout(final) {
+  const landed = [CATS.map(() => 0), CATS.map(() => 0)];
+  if (final) { [scn.h, scn.w].forEach((a, s) => a.forEach((v, c) => landed[s][c] = on[c] ? v : 0)); }
+  else tiles.forEach(t => { if (t.state === "rest") landed[t.side][t.cat] += t.hrs; });
+  [["listH", scn.h], ["listW", scn.w]].forEach(([id, vals], s) => {
+    const rows = WORK.map(c => `<li class="${on[c] ? "" : "off"}">${ICONS[c]}<span class="nm">${CATS[c]}</span><b>${on[c] ? f1(landed[s][c]) : f1(vals[c])}</b></li>`);
+    rows.push(`<li class="total"><span class="nm">On the scale</span><b>${f1(sum(landed[s]))}</b></li>`);
+    if (on[LEIS]) rows.push(`<li class="leisure">${ICONS[LEIS]}<span class="nm">Leisure</span><b>${f1(landed[s][LEIS])}</b></li>`);
+    const html = rows.join("");
+    if ($(id).dataset.h !== html) { $(id).innerHTML = html; $(id).dataset.h = html; }
+  });
+}
+function listOf(a) { return a.length < 2 ? a.join("") : a.length === 2 ? a.join(", plus ") : a.slice(0, -1).join("; ") + "; and " + a[a.length - 1]; }
+function headlineText() {
+  const cats = WORK.filter(c => on[c]);
+  let s = "";
+  if (!cats.length) s = "Nothing is on the scale. Check at least one kind of work.";
+  else {
+    const a = +f1(tot(scn.h, cats)), b = +f1(tot(scn.w, cats)), d = Math.round((b - a) * 10) / 10;
+    const what = cats.length === WORK.length ? "all seven kinds of work" : cats.length > 3 ? `${cats.length} of the seven kinds of work` : listOf(cats.map(c => CAT_LOW[c]));
+    s = `By the time diary’s count, with ${what} on the scale: fathers ${f1(a)} hours a week, mothers ${f1(b)}. `;
+    if (d === 0) s += "It’s even.";
+    else {
+      const more = d > 0 ? "Mothers" : "Fathers", big = Math.max(a, b), small = Math.min(a, b);
+      s += `${more} put in ${f1(Math.abs(d))} more`;
+      if (small < .5) s += ".";
+      else if (big / small >= 2) s += `, ${f1(big / small)} times as much.`;
+      else if (big / small >= 1.9) s += ", almost twice as much.";
+      else if (big / small >= 1.25) s += `, about ${Math.round((big / small - 1) * 100)}% more.`;
+      else s += Math.abs(d) <= 3 ? ", so it’s close." : ".";
+    }
+  }
+  if (on[LEIS]) {
+    const d = Math.round((+f1(scn.h[LEIS]) - +f1(scn.w[LEIS])) * 10) / 10;
+    s += ` Leisure: fathers ${f1(scn.h[LEIS])} hours, mothers ${f1(scn.w[LEIS])}` + (d ? `, so ${d > 0 ? "fathers" : "mothers"} get ${f1(Math.abs(d))} more.` : ".");
+  }
+  return s;
+}
+function finish() {
+  settled = true;
+  readout(true);
+  const txt = headlineText();
+  $("headline").textContent = txt; $("headline").classList.remove("hidden");
+  $("pouring").classList.add("hidden");
+  cv.setAttribute("aria-label", "A balance scale under a clock. " + txt);
+  if (pred !== null && !predShown) {
+    predShown = true;
+    const g = find("both", "all"), d = +f1(sum(g.w)) - +f1(sum(g.h)), right = 1;
+    $("predResult").innerHTML = (pred === right ? "<strong>Good call.</strong> " : "<strong>Not quite.</strong> ") +
+      `When both parents work full time, mothers’ weeks come out ${f1(d)} hours longer by this count, which is close. Before you decide what that means, read “What this scale can’t weigh” just below. Then take things off the scale, or show leisure, and watch the story change.`;
+    $("predResult").classList.remove("hidden");
+  }
+}
+function allTable() {
+  const wk = v => f1(v * 7);
+  $("allTable").innerHTML = `<thead><tr><th scope="col">Who works for pay</th><th scope="col">Parent</th>${WORK.map(c => `<th scope="col">${CATS[c]}</th>`).join("")}<th scope="col">On the scale</th><th scope="col">Leisure</th><th scope="col">Sleep</th></tr></thead>` +
+    AGES.map(([age, lbl]) => `<tbody><tr><th colspan="12" scope="rowgroup" class="grp">${lbl}</th></tr>` +
+      EMPS.map(([emp, el]) => { const g = find(emp, age); return [["h", "f", "Fathers"], ["w", "m", "Mothers"]].map(([k, raw, n], j) =>
+        `<tr>${j ? "" : `<td rowspan="2">${el}</td>`}<td style="text-align:left">${n}</td>${WORK.map(c => `<td>${f1(g[k][c])}</td>`).join("")}<td><strong>${f1(sum(g[k]))}</strong></td><td>${f1(g[k][LEIS])}</td><td>${wk(g[raw][8])}</td></tr>`).join(""); }).join("") + "</tbody>").join("");
+}
+
+/* ---------- Headline quiz ---------- */
+const empLow = { both: "both parents full time", pt: "mom part time, dad full time", home: "mom not employed, dad full time" };
+function drawHeads() {
+  $("heads").innerHTML = HEADS.map((h, i) => `<li>
+    <h3 class="hl">${h.t}</h3><p class="deck">${h.deck}</p>
+    <fieldset><legend>Which families is this true for? Check all that apply.</legend>
+      <div class="checks">${EMPS.map(([id, t]) => `<label><input type="checkbox" data-q="${i}" value="${id}">${t}</label>`).join("")}</div>
+    </fieldset>
+    <div class="row"><button class="primary small" data-check="${i}">Check my answer</button><button class="linkish" data-show="${i}">Show me on the scale</button></div>
+    <div class="fb" id="fb${i}" aria-live="polite"></div></li>`).join("");
+  score();
+}
+function score() {
+  const done = right.filter(r => r !== null).length, n = right.filter(Boolean).length;
+  $("hlCount").textContent = done ? `${n} of ${HEADS.length} right so far.` : "";
+  $("hlDone").classList.toggle("hidden", done < HEADS.length);
+}
+function checkAnswer(i) {
+  const h = HEADS[i];
+  const picked = [...document.querySelectorAll(`input[data-q="${i}"]`)].filter(x => x.checked).map(x => x.value);
+  const lines = EMPS.map(([emp]) => {
+    const [f, m] = h.val(find(emp, "all")), yes = truth(h, emp, "all"), miss = yes !== picked.includes(emp);
+    return `<li${miss ? ' class="miss"' : ""}>${yes ? "True" : "Not true"} for ${empLow[emp]}: dads ${f1(f)} hours, moms ${f1(m)}.${miss ? (yes ? " (You missed this one.)" : " (You checked this one.)") : ""}</li>`;
+  });
+  right[i] = EMPS.every(([emp]) => truth(h, emp, "all") === picked.includes(emp));
+  // Does the answer change when you look at younger or older kids?
+  const notes = AGES.slice(1).map(([age, lbl]) => {
+    const flips = EMPS.filter(([emp]) => truth(h, emp, age) !== truth(h, emp, "all")).map(([emp]) => (truth(h, emp, age) ? "becomes true for " : "isn’t true for ") + empLow[emp]);
+    return flips.length ? `When the ${lbl.toLowerCase().replace("youngest is", "youngest child is")}, it ${flips.length < 3 ? flips.join(" and ") : flips.slice(0, -1).join(", ") + ", and " + flips[flips.length - 1]}.` : "";
+  }).filter(Boolean);
+  $("fb" + i).innerHTML = `<p class="${right[i] ? "ok" : "no"}">${right[i] ? "That’s right." : "Not quite."}</p><ul>${lines.join("")}</ul>` +
+    (notes.length ? `<p class="age">The answer changes with the kids’ ages. ${notes.join(" ")} Try the “How old are the kids?” buttons to see.</p>` : "");
+  score();
+}
+$("heads").addEventListener("click", e => {
+  const c = e.target.closest("[data-check]");
+  if (c) { checkAnswer(+c.dataset.check); return; }
+  const b = e.target.closest("[data-show]"); if (!b) return;
+  const h = HEADS[+b.dataset.show], emp = (EMPS.find(([id]) => truth(h, id, "all")) || EMPS[0])[0];
+  on.forEach((v, c) => { on[c] = h.cats.includes(c); $("c" + c).checked = on[c]; });
+  choose(find(emp, "all"), true);
+  $("scale").scrollIntoView({ block: "start", behavior: animate() ? "smooth" : "auto" });
+});
+
+/* ---------- Controls ---------- */
+function choose(s, force) {
+  if (s === scn && !force) return;
+  scn = s;
+  document.querySelectorAll("#emp button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === scn.emp));
+  document.querySelectorAll("#age button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === scn.age));
+  rebuild();
+}
+$("emp").innerHTML = EMPS.map(([id, t]) => `<button data-id="${id}" aria-pressed="false">${t}</button>`).join("");
+$("age").innerHTML = AGES.map(([id, t]) => `<button data-id="${id}" aria-pressed="false">${t}</button>`).join("");
+$("emp").addEventListener("click", e => { const b = e.target.closest("button"); if (b) choose(find(b.dataset.id, scn.age)); });
+$("age").addEventListener("click", e => { const b = e.target.closest("button"); if (b) choose(find(scn.emp, b.dataset.id)); });
+$("checks").innerHTML = CATS.map((n, c) => `<span class="chk"><label><input type="checkbox" id="c${c}"${on[c] ? " checked" : ""}>${ICONS[c]}${c === LEIS ? "Show leisure" : n}</label><button type="button" class="info" aria-expanded="false" aria-controls="def${c}" aria-label="What counts as ${CATS[c].toLowerCase()}?"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="4.7" r="1.05" fill="currentColor"/><rect x="7.15" y="6.8" width="1.7" height="5" rx=".8" fill="currentColor"/></svg></button><span class="tip" id="def${c}" role="note">${DEFS[c]}</span></span>`).join("");
+/* (i) buttons: click, tap, or Enter opens the definition; hovering with a mouse shows it too. One open at a time; Escape or a click elsewhere closes it. */
+function placeTip(tip) {          // keep the box on screen
+  tip.style.left = "0px";
+  const r = tip.getBoundingClientRect(), room = document.documentElement.clientWidth - 12;
+  if (r.right > room) tip.style.left = Math.round(room - r.right) + "px";
+}
+/* Mouse: hovering the (i) shows the definition; it stays while the pointer is on the (i) or the box, and Escape hides it. */
+$("checks").addEventListener("mouseover", e => {
+  const b = e.target.closest(".info"); if (!b || !matchMedia("(hover: hover)").matches) return;
+  document.querySelectorAll("#checks .tip.hov").forEach(t => t.classList.remove("hov"));
+  b.nextElementSibling.classList.add("hov"); placeTip(b.nextElementSibling);
+});
+$("checks").addEventListener("mouseout", e => {
+  const chk = e.target.closest(".chk"); if (!chk) return;
+  const to = e.relatedTarget, tip = chk.querySelector(".tip");
+  if (to && (to.closest(".info") === chk.querySelector(".info") || tip.contains(to))) return;
+  tip.classList.remove("hov");
+});
+function closeTips(except) { document.querySelectorAll("#checks .info[aria-expanded='true']").forEach(b => { if (b !== except) { b.setAttribute("aria-expanded", "false"); b.nextElementSibling.classList.remove("open"); } }); }
+$("checks").addEventListener("click", e => {
+  const t = e.target.closest(".tip");
+  if (t) { closeTips(); t.classList.remove("hov"); return; }   // tapping the box closes it
+  const b = e.target.closest(".info"); if (!b) return;
+  const open = b.getAttribute("aria-expanded") !== "true";
+  closeTips(b); b.setAttribute("aria-expanded", open); b.nextElementSibling.classList.toggle("open", open); if (open) placeTip(b.nextElementSibling);
+});
+document.addEventListener("click", e => { if (!e.target.closest("#checks .chk")) closeTips(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { document.querySelectorAll("#checks .tip.hov").forEach(t => t.classList.remove("hov")); const b = document.querySelector("#checks .info[aria-expanded='true']"); if (b) { closeTips(); b.focus(); } } });
+CATS.forEach((n, c) => $("c" + c).addEventListener("change", e => {
+  on[c] = e.target.checked;
+  if (on[c]) { segs = []; pour([c]); } else drop(t => t.cat === c);
+}));
+$("replay").addEventListener("click", rebuild);
+$("anim").addEventListener("change", () => { if (!animate()) { tiles = tiles.filter(t => t.state !== "leave"); tiles.forEach(t => { t.state = "rest"; t.rx = t.tx; t.ry = t.ty; }); kick(); } });
+document.querySelectorAll("#predChoices button").forEach(b => b.addEventListener("click", () => {
+  pred = +b.dataset.i;
+  document.querySelectorAll("#predChoices button").forEach(o => o.setAttribute("aria-pressed", o === b));
+  $("go").disabled = false;
+}));
+function start(skip) {
+  if (skip) pred = null;
+  $("predict").classList.add("hidden");
+  $("scale").classList.remove("hidden");
+  document.querySelectorAll(".after").forEach(e => e.classList.remove("hidden"));
+  colors(); fit(); drawHeads(); allTable();
+  choose(find("both", "all"), true);
+  if (!skip) $("scaleHead").scrollIntoView({ block: "start" });
+}
+function startOver() {
+  drop(() => true); tiles = []; segs = []; launched = 0; hand = handTarget = -Math.PI / 2; theta = omega = 0;
+  on.forEach((v, c) => { on[c] = c !== LEIS; $("c" + c).checked = on[c]; });
+  scn = find("both", "all");
+  pred = null; predShown = false;
+  $("predResult").classList.add("hidden"); $("predResult").textContent = ""; $("headline").textContent = "";
+  document.querySelectorAll("#predChoices button").forEach(o => o.setAttribute("aria-pressed", "false"));
+  $("go").disabled = true;
+  right.fill(null); drawHeads();
+  $("allNums").open = false;
+  $("scale").classList.add("hidden");
+  document.querySelectorAll(".after").forEach(e => e.classList.add("hidden"));
+  $("predict").classList.remove("hidden");
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  scrollTo({ top: 0, behavior: animate() ? "smooth" : "auto" });
+  $("predChoices").querySelector("button").focus({ preventScroll: true });
+}
+$("reset").addEventListener("click", startOver);
+$("go").addEventListener("click", () => start(false));
+$("skip").addEventListener("click", () => start(true));
+addEventListener("resize", () => { if ($("scale").classList.contains("hidden")) return; fit(); if (!raf) draw(performance.now(), true); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { colors(); if (!raf) draw(performance.now(), true); });
+if (location.hash === "#scale") start(true);
+</script>
+</body>
+</html>
