@@ -90,11 +90,11 @@ legend { padding: 0; font-weight: 600; margin-bottom: .1rem; }
 .side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; font-size: .92rem; }
 .side li { display: flex; align-items: center; gap: .4rem; }
 .side li .nm { flex: 1; min-width: 0; }
-.side li b { font-variant-numeric: tabular-nums; }
+.side li strong { font-variant-numeric: tabular-nums; }
 .side li.off { color: var(--muted); }
 .side li.off .nm::after { content: " (not counted)"; font-size: .8rem; }
 .side li.total { border-top: 1px solid var(--line); margin-top: .25rem; padding-top: .35rem; font-weight: 700; }
-.side li.total b { font-family: var(--display); font-size: 1.35rem; line-height: 1.1; }
+.side li.total strong { font-family: var(--display); font-size: 1.35rem; line-height: 1.1; }
 .side li.leisure { margin-top: .15rem; }
 .headline { margin: 0; font-size: 1.15rem; font-weight: 600; max-width: 62ch; text-wrap: pretty; min-height: 3.2em; }
 .headline.wait { color: var(--muted); font-weight: 400; }
@@ -134,7 +134,7 @@ footer { font-size: .85rem; color: var(--muted); }
 .cant p { margin: 0; max-width: 64ch; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; max-width: 30rem; }
 .stat { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; display: grid; }
-.stat b { font-family: var(--display); font-size: 1.5rem; line-height: 1.15; }
+.stat strong { font-family: var(--display); font-size: 1.5rem; line-height: 1.15; }
 .stat span { font-size: .9rem; color: var(--muted); }
 th.grp { text-align: left; font-size: .9rem; color: var(--ink); padding-top: .9rem; }
 details.card > summary { list-style: none; cursor: pointer; color: var(--ink); font-size: 1.05rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; }
@@ -150,17 +150,23 @@ details.card > * + * { margin-top: 1rem; }
 .hidden { display: none !important; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 560px) { .card { padding: 1.1rem; } .side { padding: .55rem .6rem; } .side ul { font-size: .85rem; } }
-@media (max-width: 400px) { .sides { gap: .4rem; } .side { padding: .5rem .4rem; } .side ul { font-size: .78rem; } .side li { gap: .25rem; } .side li.total b { font-size: 1.1rem; } .side .ico { width: .8rem; height: .8rem; } }
+@media (max-width: 400px) { .sides { gap: .4rem; } .side { padding: .5rem .4rem; } .side ul { font-size: .78rem; } .side li { gap: .25rem; } .side li.total strong { font-size: 1.1rem; } .side .ico { width: .8rem; height: .8rem; } }
+
+/* accessibility helpers */
+.skip-link { position: absolute; left: .75rem; top: -4rem; z-index: 10000; padding: .55rem .9rem; background: #111; color: #fff; border-radius: 6px; font-weight: 600; text-decoration: none; outline: 3px solid #fff; outline-offset: 0; }
+.skip-link:focus { top: .75rem; }
+main:focus { outline: none; }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <div class="wrap">
   <header>
     <div class="kicker">By Gwen Sharp · <a href="https://x.com/gsharpokie">@gsharpokie</a></div>
     <h1>Whose Week Is Longer?</h1>
     <p class="lede">In married heterosexual couples with kids, who puts in more hours, moms or dads? The answer depends on what you count as work, which families you compare, and what a survey can measure in the first place. Make a prediction, then load the scale one hour at a time.</p>
   </header>
-  <main class="wrap-main">
+  <main id="main" class="wrap-main" tabindex="-1">
 
   <section class="card" id="predict">
     <p class="then">Think about married couples with kids at home in which <strong>both parents work full time</strong>. For each parent, add up a week of paid work, child care, housework, shopping, and driving the kids around.</p>
@@ -219,8 +225,8 @@ details.card > * + * { margin-top: 1rem; }
     <h3>Doing two things at once</h3>
     <p>The diary records one main activity at a time. If you cook dinner while keeping an eye on a toddler, that hour counts as cooking and nothing else. A separate government table counts the time when adults are caring for a child under 13 while they’re mainly doing another task:</p>
     <div class="stats">
-      <div class="stat"><b>About 40</b><span>hours a week for women</span></div>
-      <div class="stat"><b>About 30</b><span>hours a week for men</span></div>
+      <div class="stat"><strong>About 40</strong><span>hours a week for women</span></div>
+      <div class="stat"><strong>About 30</strong><span>hours a week for men</span></div>
     </div>
     <p class="sub">Those figures are for 2025 and cover all adults who live with a child under 13, not only married parents; because it’s very different data, it’s not included on the scale. They also overlap with hours that are already on it. But they show that a lot of “on duty” time never appears above, and that women have more of it.</p>
     <h3>The mental work</h3>
@@ -596,9 +602,9 @@ function readout(final) {
   if (final) { [scn.h, scn.w].forEach((a, s) => a.forEach((v, c) => landed[s][c] = on[c] ? v : 0)); }
   else tiles.forEach(t => { if (t.state === "rest") landed[t.side][t.cat] += t.hrs; });
   [["listH", scn.h], ["listW", scn.w]].forEach(([id, vals], s) => {
-    const rows = WORK.map(c => `<li class="${on[c] ? "" : "off"}">${ICONS[c]}<span class="nm">${CATS[c]}</span><b>${on[c] ? f1(landed[s][c]) : f1(vals[c])}</b></li>`);
-    rows.push(`<li class="total"><span class="nm">On the scale</span><b>${f1(sum(landed[s]))}</b></li>`);
-    if (on[LEIS]) rows.push(`<li class="leisure">${ICONS[LEIS]}<span class="nm">Leisure</span><b>${f1(landed[s][LEIS])}</b></li>`);
+    const rows = WORK.map(c => `<li class="${on[c] ? "" : "off"}">${ICONS[c]}<span class="nm">${CATS[c]}</span><strong>${on[c] ? f1(landed[s][c]) : f1(vals[c])}</strong></li>`);
+    rows.push(`<li class="total"><span class="nm">On the scale</span><strong>${f1(sum(landed[s]))}</strong></li>`);
+    if (on[LEIS]) rows.push(`<li class="leisure">${ICONS[LEIS]}<span class="nm">Leisure</span><strong>${f1(landed[s][LEIS])}</strong></li>`);
     const html = rows.join("");
     if ($(id).dataset.h !== html) { $(id).innerHTML = html; $(id).dataset.h = html; }
   });
